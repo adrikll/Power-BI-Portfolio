@@ -1,0 +1,578 @@
+/* TABELA DE MEDIDAS - E-COMMERCE & SLA  */
+
+
+// 1. MEDIDAS CHAVE & VOLUMETRIA
+
+Receita Total = 
+SUM(fItens[Valor Total Item])
+
+Faturamento Produtos = 
+SUM(fItens[Preço])
+
+Faturamento Total = 
+SUM(fItens[Preço])
+
+Total Pedidos = 
+DISTINCTCOUNT(fPedidos[order_id])
+
+Clientes = 
+DISTINCTCOUNT(dClientes[customer_unique_id])
+
+Itens = 
+COUNT(fItens[order_item_id])
+
+Ticket Médio = 
+DIVIDE([Faturamento Produtos], [Total Pedidos], 0)
+
+Nota Média = 
+AVERAGE('fAvaliações'[nota])
+
+Média Parcelas = 
+AVERAGE(fPagamentos[parcelas])
+
+Total frete = 
+SUM(fItens[valor frete])
+
+Média Frete = 
+AVERAGE(fItens[valor frete])
+
+Preço Médio = 
+AVERAGE(fItens[Preço])
+
+Qtd Pedidos por Pagamento = 
+DISTINCTCOUNT(fPagamentos[id_pedido])
+
+
+// 2. LOGÍSTICA, ENTREGAS & SLA
+
+Total pedidos entregues = 
+CALCULATE(
+    DISTINCTCOUNT(fPedidos[order_id]),
+    fPedidos[order_status] = "delivered",
+    NOT(ISBLANK(fPedidos[data_entrega_cliente]))
+)
+
+Pedidos com Atraso = 
+CALCULATE(
+    DISTINCTCOUNT(fPedidos[order_id]),
+    fPedidos[order_status] = "delivered",
+    fPedidos[data_entrega_cliente] > fPedidos[data_estimada_entrega]
+)
+
+Taxa de Atraso = 
+DIVIDE([Pedidos com Atraso], [Total pedidos entregues], 0)
+
+Taxa de Cancelamento = 
+VAR PedidosCancelados = 
+    CALCULATE(
+        DISTINCTCOUNT(fPedidos[order_id]),
+        fPedidos[order_status] = "canceled"
+    )
+VAR TotalPedidos = DISTINCTCOUNT(fPedidos[order_id])
+RETURN
+    DIVIDE(PedidosCancelados, TotalPedidos, 0)
+
+Tempo Médio Entrega = 
+VAR MediaDias = 
+    AVERAGEX(
+        FILTER(fPedidos, NOT(ISBLANK(fPedidos[data_entrega_cliente]))),
+        DATEDIFF(fPedidos[data_compra], fPedidos[data_entrega_cliente], DAY)
+    )
+RETURN
+    IF(
+        ISBLANK(MediaDias),
+        "-- -- --",
+        ROUND(MediaDias, 0) & " dias"
+    )
+
+Tempo Médio Entrega (Dias) = 
+AVERAGEX(
+    FILTER(fPedidos, NOT(ISBLANK(fPedidos[data_entrega_cliente]))),
+    DATEDIFF(fPedidos[data_compra], fPedidos[data_entrega_cliente], DAY)
+)
+
+Tempo Média Estimativa de Entrega = 
+AVERAGEX(
+    FILTER(fPedidos, NOT(ISBLANK(fPedidos[data_estimada_entrega]))),
+    DATEDIFF(fPedidos[data_compra], fPedidos[data_estimada_entrega], DAY)
+)
+
+Tempo Médio Postagem = 
+VAR MediaDias = 
+    AVERAGEX(
+        FILTER(
+            fPedidos, 
+            NOT(ISBLANK(fPedidos[data_aprovação])) && 
+            NOT(ISBLANK(fPedidos[data_entrega_a_transportadora])) &&
+            fPedidos[data_entrega_a_transportadora] >= fPedidos[data_aprovação]
+        ),
+        DATEDIFF(fPedidos[data_aprovação], fPedidos[data_entrega_a_transportadora], DAY)
+    )
+RETURN
+    IF(
+        ISBLANK(MediaDias),
+        "-- -- --",
+        ROUND(MediaDias, 0) & " dias"
+    )
+
+Tempo Médio Postagem (dias) = 
+AVERAGEX(
+    FILTER(fPedidos, NOT(ISBLANK(fPedidos[data_entrega_a_transportadora]))),
+    DATEDIFF(fPedidos[data_compra], fPedidos[data_entrega_a_transportadora], DAY)
+)
+
+
+
+// 3. ANÁLISE DE CLIENTES & VENDEDORES
+
+Taxa de Recompra = 
+VAR ClientesRecorrentes = 
+    COUNTROWS(
+        FILTER(
+            VALUES(dClientes[customer_unique_id]),
+            CALCULATE(DISTINCTCOUNT(fPedidos[order_id])) > 1
+        )
+    )
+VAR TotalClientesUnicos = 
+    DISTINCTCOUNT(dClientes[customer_unique_id])
+RETURN
+    DIVIDE(ClientesRecorrentes, TotalClientesUnicos, 0)
+
+Receita por Cliente = 
+VAR ReceitaTotal = [Receita Total]
+VAR ClientesUnicos = DISTINCTCOUNT(dClientes[customer_unique_id])
+RETURN
+    DIVIDE(ReceitaTotal, ClientesUnicos, 0)
+
+Ticket Médio por Cliente = 
+AVERAGEX(
+    VALUES(dClientes[customer_unique_id]),
+    [Ticket Médio]
+)
+
+% Receita do Total = 
+VAR ReceitaEstado = [Receita Total]
+VAR ReceitaGeral = CALCULATE([Receita Total], ALLSELECTED(dClientes[customer_state]))
+RETURN
+    DIVIDE(ReceitaEstado, ReceitaGeral)
+
+Total Vendedores = 
+DISTINCTCOUNT(dVendedores[id_vendedor])
+
+Receita Média por Vendedor = 
+DIVIDE([Receita Total], [Total Vendedores], 0)
+
+Pedidos por Vendedor = 
+DIVIDE([Total Pedidos], [Total Vendedores], 0)
+
+Ticket Médio por Vendedor = 
+DIVIDE([Ticket Médio], [Total Vendedores], 0)
+
+
+// 4. INTELIGÊNCIA TEMPORAL (PERÍODO ANTERIOR & VARIAÇÕES MoM)
+
+// -- Receita --
+Receita PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Receita Total], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Receita Total], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Receita Var % = 
+DIVIDE([Receita Total] - [Receita PM], [Receita PM])
+
+Receita MoM Label = 
+VAR VarPercentual = [Receita Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Pedidos --
+Pedidos PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Total Pedidos], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Total Pedidos], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Pedidos Var % = 
+DIVIDE([Total Pedidos] - [Pedidos PM], [Pedidos PM])
+
+Pedidos MoM Label = 
+VAR VarPercentual = [Pedidos Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Ticket Médio --
+Ticket Médio PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Ticket Médio], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Ticket Médio], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Ticket Médio Var % = 
+DIVIDE([Ticket Médio] - [Ticket Médio PM], [Ticket Médio PM])
+
+Ticket Médio MoM Label = 
+VAR VarPercentual = [Ticket Médio Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Clientes --
+Clientes PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Clientes], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Clientes], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Clientes Var % = 
+DIVIDE([Clientes] - [Clientes PM], [Clientes PM])
+
+Clientes MoM Label = 
+VAR VarPercentual = [Clientes Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Receita por Cliente --
+Receita por Cliente PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Receita por Cliente], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Receita por Cliente], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Receita por Cliente Var % = 
+DIVIDE([Receita por Cliente] - [Receita por Cliente PM], [Receita por Cliente PM])
+
+Receita por Cliente MoM Label = 
+VAR VarPercentual = [Receita por Cliente Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Ticket Médio por Cliente --
+Ticket Médio por Cliente PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Ticket Médio por Cliente], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Ticket Médio por Cliente], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Ticket Médio por Cliente Var % = 
+DIVIDE([Ticket Médio por Cliente] - [Ticket Médio por Cliente PM], [Ticket Médio por Cliente PM])
+
+Ticket Médio por Cliente MoM Label = 
+VAR VarPercentual = [Ticket Médio por Cliente Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Nota Média --
+Nota Média PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Nota Média], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Nota Média], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Nota Média Var % = 
+DIVIDE([Nota Média] - [Nota Média PM], [Nota Média PM])
+
+Nota Média MoM Label = 
+VAR VarPercentual = [Nota Média Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Taxa de Atraso --
+Taxa de Atraso PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Taxa de Atraso], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Taxa de Atraso], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Taxa de Atraso Var % = 
+DIVIDE([Taxa de Atraso] - [Taxa de Atraso PM], [Taxa de Atraso PM])
+
+Taxa de Atraso MoM Label = 
+VAR VarPercentual = [Taxa de Atraso Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Frete --
+Frete PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Média Frete], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Média Frete], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Frete Var % = 
+DIVIDE([Média Frete] - [Frete PM], [Frete PM])
+
+Frete MoM Label = 
+VAR VarPercentual = [Frete Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Preço --
+Preço PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Preço Médio], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Preço Médio], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Preço Var % = 
+DIVIDE([Preço Médio] - [Preço PM], [Preço PM])
+
+Preço MoM Label = 
+VAR VarPercentual = [Preço Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "Sem dados", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Tempo de Entrega --
+Tempo Entrega PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Tempo Médio Entrega (Dias)], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Tempo Médio Entrega (Dias)], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Tempo Entrega Var % = 
+DIVIDE([Tempo Médio Entrega (Dias)] - [Tempo Entrega PM], [Tempo Entrega PM])
+
+Tempo Entrega MoM Label = 
+VAR VarPercentual = [Tempo Entrega Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Cancelamento --
+Cancelamento PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Taxa de Cancelamento], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Taxa de Cancelamento], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Cancelamento Var % = 
+DIVIDE([Taxa de Cancelamento] - [Cancelamento PM], [Cancelamento PM])
+
+Cancelamento MoM Label = 
+VAR VarPercentual = [Cancelamento Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Postagem --
+Tempo Postagem PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Tempo Médio de Postagem], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Tempo Médio de Postagem], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Tempo Postagem Var % = 
+DIVIDE([Tempo Médio de Postagem] - [Tempo Postagem PM], [Tempo Postagem PM])
+
+Tempo Postagem MoM Label = 
+VAR VarPercentual = [Tempo Postagem Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+// -- Vendedores --
+Vendedores PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Total Vendedores], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Total Vendedores], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Vendedores Var % = 
+DIVIDE([Total Vendedores] - [Vendedores PM], [Vendedores PM])
+
+Vendedores MoM Label = 
+VAR VarPercentual = [Vendedores Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+Receita Média Vendedor PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Receita Média por Vendedor], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Receita Média por Vendedor], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Receita Média por Vendedor Var % = 
+DIVIDE([Receita Média por Vendedor] - [Receita Média Vendedor PM], [Receita Média Vendedor PM])
+
+Receita Média Vendedor MoM Label = 
+VAR VarPercentual = [Receita Média por Vendedor Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+Pedidos por Vendedor PM = 
+IF(
+    HASONEVALUE('dCalendario'[Nome do Mês]),
+    CALCULATE([Pedidos por Vendedor], DATEADD('dCalendario'[Date], -1, MONTH)),
+    CALCULATE([Pedidos por Vendedor], SAMEPERIODLASTYEAR('dCalendario'[Date]))
+)
+
+Pedidos por Vendedor Var % = 
+DIVIDE([Pedidos por Vendedor] - [Pedidos por Vendedor PM], [Pedidos por Vendedor PM])
+
+Pedidos por Vendedor MoM Label = 
+VAR VarPercentual = [Pedidos por Vendedor Var %]
+VAR TextoPeriodo = IF(HASONEVALUE('dCalendario'[Nome do Mês]), "vs mês anterior", "vs ano anterior")
+VAR Seta = IF(VarPercentual >= 0, "▲ +", "▼ ")
+RETURN
+    IF(ISBLANK(VarPercentual), "-- -- --", Seta & FORMAT(VarPercentual, "0.0%") & " " & TextoPeriodo)
+
+
+// 5. INSIGHTS DINÂMICOS & TÍTULOS
+
+Titulo Dinamico Grafico = 
+VAR Metrica = 
+    MINX(
+        'Escolha a Métrica', 
+        'Escolha a Métrica'[Escolha a Métrica]
+    )
+VAR MetricaFinal = 
+    IF(
+        ISBLANK(Metrica), 
+        "Faturamento Total", 
+        Metrica
+    )
+RETURN
+    MetricaFinal & " ao Longo do Tempo"
+
+Insight Top Estado = 
+VAR EstadoTop = 
+    MAXX(
+        TOPN(1, VALUES(dClientes[customer_state]), [Receita Total], DESC),
+        dClientes[customer_state]
+    )
+VAR ReceitaEstado = 
+    CALCULATE([Receita Total], dClientes[customer_state] = EstadoTop)
+VAR ReceitaGeral = 
+    CALCULATE([Receita Total], ALLSELECTED(dClientes[customer_state]))
+VAR PctShare = 
+    DIVIDE(ReceitaEstado, ReceitaGeral)
+RETURN
+    IF(
+        ISBLANK([Receita Total]),
+        "Sem dados no período selecionado.",
+        EstadoTop & " lidera as vendas com " & FORMAT(PctShare, "0.0%") & " da receita total"
+    )
+
+Insight Top Categoria = 
+VAR CategoriaTop = 
+    MAXX(
+        TOPN(1, VALUES(dProdutos[nome_categoria]), [Receita Total], DESC),
+        dProdutos[nome_categoria]
+    )
+VAR ReceitaCategoria = 
+    CALCULATE([Receita Total], dProdutos[nome_categoria] = CategoriaTop)
+VAR ReceitaGeral = 
+    CALCULATE([Receita Total], ALLSELECTED(dProdutos[nome_categoria]))
+VAR PctShare = 
+    DIVIDE(ReceitaCategoria, ReceitaGeral)
+RETURN
+    IF(
+        ISBLANK([Receita Total]),
+        "Sem dados no período selecionado.",
+        CategoriaTop & " é a categoria com maior faturamento, com " & FORMAT(PctShare, "0.0%") & " da receita total"
+    )
+
+Insight Maior Atraso = 
+VAR EstadoMaiorAtraso = 
+    MAXX(
+        TOPN(1, VALUES(dClientes[customer_state]), [Taxa de Atraso], DESC),
+        dClientes[customer_state]
+    )
+VAR TaxaEstado = 
+    CALCULATE([Taxa de Atraso], dClientes[customer_state] = EstadoMaiorAtraso)
+RETURN
+    IF(
+        ISBLANK([Taxa de Atraso]),
+        "Sem dados de entregas no período.",
+        EstadoMaiorAtraso & " é o estado com maior taxa de atraso (" & FORMAT(TaxaEstado, "0.0%") & ")"
+    )
+
+Insight Top Pagamento = 
+// 1. Identifica o tipo de pagamento presente na maior quantidade de pedidos únicos
+VAR MetodoTop = 
+    MAXX(
+        TOPN(
+            1, 
+            VALUES(fPagamentos[tipo_pagamento]), 
+            CALCULATE(DISTINCTCOUNT(fPagamentos[id_pedido])), 
+            DESC
+        ),
+        fPagamentos[tipo_pagamento]
+    )
+
+// 2. Traduz o nome da coluna para um português amigável
+VAR MetodoFormatado = 
+    SWITCH(
+        MetodoTop,
+        "credit_card", "Cartão de crédito",
+        "boleto", "Boleto bancário",
+        "voucher", "Voucher/Cupom",
+        "debit_card", "Cartão de débito",
+        MetodoTop
+    )
+
+// 3. Conta quantos pedidos únicos usaram o meio de pagamento campeão
+VAR PedidosMetodo = 
+    CALCULATE(
+        DISTINCTCOUNT(fPagamentos[id_pedido]), 
+        fPagamentos[tipo_pagamento] = MetodoTop
+    )
+
+// 4. Conta o total de pedidos únicos na fPagamentos (considerando o período filtrado)
+VAR PedidosGeral = 
+    CALCULATE(
+        DISTINCTCOUNT(fPagamentos[id_pedido]), 
+        ALLSELECTED(fPagamentos[tipo_pagamento])
+    )
+
+// 5. Calcula a porcentagem de participação
+VAR PctShare = 
+    DIVIDE(PedidosMetodo, PedidosGeral)
+
+RETURN
+    IF(
+        ISBLANK(PedidosMetodo),
+        "Sem dados no período.",
+        MetodoFormatado & " é a forma de pagamento mais usada com " & FORMAT(PctShare, "0.0%") & " dos pedidos"
+    )
