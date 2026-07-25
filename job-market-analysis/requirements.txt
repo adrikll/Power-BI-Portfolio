@@ -1,0 +1,18 @@
+# --- Extração e Requisições ---
+python-jobspy
+requests
+beautifulsoup4
+tls-client
+markdownify
+pydantic
+regex
+tls-client
+# --- Manipulação e Análise de Dados ---
+pandas
+numpy
+
+# --- Banco de Dados e ORM ---
+SQLAlchemy
+
+# --- Utilitários gerais ---
+python-dotenv
