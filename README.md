@@ -6,12 +6,11 @@ Este repositório é dedicado à construção de soluções de **Business Intell
 
 ## Tecnologias
 
-| Categoria | Tecnologias & Ferramentas |
+|  |  |
 | :--- | :--- |
 | **Visualização & BI** | **Microsoft Power BI**, DAX, Power Query (Linguagem M) |
 | **Bases de Dados & Modelação** | SQL, SQLite, PostgreSQL, Modelação *Star Schema*  |
 | **Preparação de Dados (ETL)** | Python (Pandas), Web Scraping, APIs |
-| **Versionamento & Ferramentas** | Git, GitHub, VS Code |
 
 ---
 
