@@ -22,7 +22,7 @@ Este repositório é dedicado à construção de soluções de **Business Intell
 ![Dashboard](job-market-analysis\imgs/panorama_geral.png)
 
 * 🔗 **[Dashboard Interativo](https://app.powerbi.com/view?r=eyJrIjoiODZmYzBjODUtNjFhOS00MjU3LTg0MmYtZTg3ZTcxY2E4M2RlIiwidCI6IjhhYjc2NWE4LTVkZTAtNDE5NS1iN2ZhLTI4NjlhYzAxYmNjMiJ9)**
-* 📁 **[Ver Documentação e Código do Projeto]()**
+* 📁 **[Ver Documentação e Código do Projeto](https://github.com/adrikll/Power-BI-Portfolio/tree/main/job-market-analysis)**
 
 ---
 
@@ -31,6 +31,6 @@ Este repositório é dedicado à construção de soluções de **Business Intell
 ![Dashboard olist](olist-ecommerce/img/aba_principal.png)
 
 * 🔗 **[Aceder ao Dashboard Interativo](https://app.powerbi.com/view?r=eyJrIjoiZjcwM2Q4NDMtZDNhNS00YjZjLWEwNTgtZjJmOTNjNDNmODQyIiwidCI6IjhhYjc2NWE4LTVkZTAtNDE5NS1iN2ZhLTI4NjlhYzAxYmNjMiJ9)**
-* 📁 **[Ver Documentação e Código do Projeto](https://github.com/adrikll/Power-BI-Portfolio/tree/main/olist%20e-commerce)**
+* 📁 **[Ver Documentação e Código do Projeto](https://github.com/adrikll/Power-BI-Portfolio/tree/main/olist-ecommerce)**
 
 ---
