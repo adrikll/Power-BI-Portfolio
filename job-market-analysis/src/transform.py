@@ -266,6 +266,7 @@ STATE_MAP = {
 MAIN_CITIES = {
     "são paulo": ("São Paulo", "SP"), "sao paulo": ("São Paulo", "SP"),
     "rio de janeiro": ("Rio de Janeiro", "RJ"),
+    "itatiba": ("Itatiba", "SP"),
     "belo horizonte": ("Belo Horizonte", "MG"),
     "curitiba": ("Curitiba", "PR"),
     "porto alegre": ("Porto Alegre", "RS"),
