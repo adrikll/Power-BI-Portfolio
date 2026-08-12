@@ -1,16 +1,17 @@
-# Portfólio de Business Intelligence & Power BI
+# Portfólio de Business Intelligence
 
 Este repositório é dedicado à construção de soluções de **Business Intelligence**, desde a extração e tratamento dos dados até à criação de *Dashboards* interativos e analíticos no **Microsoft Power BI**.
 
 ---
 
-## Tecnologias
+## Principais Tecnologias
 
-|  |  |
-| :--- | :--- |
-| **Visualização & BI** | **Microsoft Power BI**, DAX, Power Query (Linguagem M) |
-| **Bases de Dados & Modelação** | SQL, SQLite, PostgreSQL, Modelação *Star Schema*  |
-| **Preparação de Dados (ETL)** | Python (Pandas), Web Scraping, APIs |
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.12" />
+  <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=flat&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Power_BI-F2C811?style=flat&logo=powerbi&logoColor=black" alt="Power BI" />
+</p>
 
 ---
 
@@ -18,10 +19,11 @@ Este repositório é dedicado à construção de soluções de **Business Intell
 
 ### Data Market Intelligence
 
-![Dashboard](Data-Market-Intelligence/imgs/panorama_geral.png)
+![Dashboard](data-Market-Intelligence/img/panorama_geral.png)
 
-* 🔗 **[Dashboard Interativo](https://app.powerbi.com/view?r=eyJrIjoiODZmYzBjODUtNjFhOS00MjU3LTg0MmYtZTg3ZTcxY2E4M2RlIiwidCI6IjhhYjc2NWE4LTVkZTAtNDE5NS1iN2ZhLTI4NjlhYzAxYmNjMiJ9)**
-* 📁 **[Ver Documentação e Código do Projeto](https://github.com/adrikll/Power-BI-Portfolio/tree/main/job-market-analysis)**
+[![Dashboard Interativo](https://img.shields.io/badge/_Dashboard_Interativo-Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black&labelColor=white)](https://app.powerbi.com/view?r=eyJrIjoiMTVhY2JhNmEtZDkwZC00Yjc2LTk4NjUtZTNjN2Y2YjJmYjcxIiwidCI6IjhhYjc2NWE4LTVkZTAtNDE5NS1iN2ZhLTI4NjlhYzAxYmNjMiJ9)
+
+**[Documentação e Código](https://github.com/adrikll/Data-Market-Intelligence)**
 
 ---
 
@@ -29,7 +31,7 @@ Este repositório é dedicado à construção de soluções de **Business Intell
 
 ![Dashboard olist](olist-ecommerce/img/aba_principal.png)
 
-* 🔗 **[Aceder ao Dashboard Interativo](https://app.powerbi.com/view?r=eyJrIjoiZjcwM2Q4NDMtZDNhNS00YjZjLWEwNTgtZjJmOTNjNDNmODQyIiwidCI6IjhhYjc2NWE4LTVkZTAtNDE5NS1iN2ZhLTI4NjlhYzAxYmNjMiJ9)**
-* 📁 **[Ver Documentação e Código do Projeto](https://github.com/adrikll/Power-BI-Portfolio/tree/main/olist-ecommerce)**
+[![Dashboard Interativo](https://img.shields.io/badge/_Dashboard_Interativo-Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black&labelColor=white)](https://app.powerbi.com/view?r=eyJrIjoiZjcwM2Q4NDMtZDNhNS00YjZjLWEwNTgtZjJmOTNjNDNmODQyIiwidCI6IjhhYjc2NWE4LTVkZTAtNDE5NS1iN2ZhLTI4NjlhYzAxYmNjMiJ9)
+* **[Documentação e Código](https://github.com/adrikll/Business-Intelligence/tree/main/olist-ecommerce)**
 
 ---
