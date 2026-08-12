@@ -1,0 +1,323 @@
+// Total Vagas
+COUNTROWS(fVagas)
+
+// Total Cargos
+DISTINCTCOUNT(fVagas[Cargo])
+
+// Total Empresas
+DISTINCTCOUNT(fVagas[Empresa])
+
+// Total Skills
+COUNTROWS(dSkills)
+
+// Skills
+DISTINCTCOUNT(dSkills[Skill])
+
+// Categorias Skill
+DISTINCTCOUNT(dSkills[Categoria Skill])
+
+// Total Estados
+DISTINCTCOUNT(fVagas[Estado])
+
+
+// Média Skills por Vaga
+ROUNDUP(
+    DIVIDE([Total Skills], [Total Vagas], 0), 
+    0
+)
+
+// % Remoto
+DIVIDE(
+    CALCULATE([Total Vagas], fVagas[Modalidade] = "Remoto"),
+    [Total Vagas],
+    0
+)
+
+// % CLT
+DIVIDE(
+    CALCULATE([Total Vagas], fVagas[Tipo de Contratação]="CLT"),
+    [Total Vagas],
+    0
+)
+
+// % PJ
+DIVIDE(
+    CALCULATE([Total Vagas], fVagas[Tipo de Contratação] = "PJ"),
+    [Total Vagas],
+    0
+)
+
+// % Salário Divulgado
+DIVIDE(
+    CALCULATE([Total Vagas], fVagas[Salário Divulgado?]="Sim"),
+    [Total Vagas],
+    0
+)
+
+// % Salário Não Divulgado
+DIVIDE(
+    CALCULATE([Total Vagas], fVagas[Salário Divulgado?]="Não"),
+    [Total Vagas],
+    0
+)
+
+// Média Skills por Cargo
+ROUNDUP(
+    DIVIDE([Skills], [Total Cargos], 0), 
+    0
+)
+
+//MEDIDAS DE INTELIGÊNCIA DE TEMPO (MÊS ANTERIOR - MoM)
+
+// Total Vagas Mês Anterior
+CALCULATE(
+    [Total Vagas],
+    DATEADD('dCalendario'[Date], -1, MONTH)
+)
+
+// Média Skills por Vaga Mês Anterior
+CALCULATE(
+    [Média Skills por Vaga],
+    DATEADD('dCalendario'[Date], -1, MONTH)
+)
+
+// Total de Cargos Mês Anterior
+CALCULATE(
+    [Total Cargos],
+    DATEADD('dCalendario'[Date], -1, MONTH)
+)
+
+// % Remoto Mês Anterior
+CALCULATE(
+    [% Remoto],
+    DATEADD('dCalendario'[Date], -1, MONTH)
+)
+
+// % Total Estados Mês Anterior
+CALCULATE(
+    [Total Estados],
+    DATEADD('dCalendario'[Date], -1, MONTH)
+)
+
+// Total Empresas Mês Anterior
+CALCULATE(
+    [Total Empresas],
+    DATEADD('dCalendario'[Date], -1, MONTH)
+)
+
+// Skills Mês Anterior
+CALCULATE(
+    [Skills],
+    DATEADD('dCalendario'[Date], -1, MONTH)
+)
+
+// Skills/Cargo Mês Anterior
+CALCULATE(
+    [Média Skills por Cargo],
+    DATEADD('dCalendario'[Date], -1, MONTH)
+)
+
+//MEDIDAS DE VARIAÇÃO PERCENTUAL COM SETAS (MoM)
+
+// % Variação Vagas MoM
+VAR _Atual = [Total Vagas]
+VAR _Anterior = [Total Vagas Mês Anterior]
+VAR _Variacao = DIVIDE(_Atual - _Anterior, _Anterior)
+VAR _Seta = IF(_Variacao > 0, "▲ ", IF(_Variacao < 0, "▼ ", ""))
+
+RETURN
+IF(
+    ISBLANK(_Variacao),
+    BLANK(),
+    _Seta & FORMAT(_Variacao, "+0.0%;-0.0%;0.0%")
+)
+
+// % Variação Média Skills por Vaga MoM
+VAR _Atual = [Média Skills por Vaga]
+VAR _Anterior = [Média Skills por Vaga Mês Anterior]
+VAR _Variacao = DIVIDE(_Atual - _Anterior, _Anterior)
+VAR _Seta = IF(_Variacao > 0, "▲ ", IF(_Variacao < 0, "▼ ", ""))
+
+RETURN
+IF(
+    ISBLANK(_Variacao),
+    BLANK(),
+    _Seta & FORMAT(_Variacao, "+0.0%;-0.0%;0.0%")
+)
+
+// % Variação Remoto MoM
+VAR _Atual = [% Remoto]
+VAR _Anterior = [% Remoto Mês Anterior]
+// Subtração simples calcula a diferença em pontos percentuais (ex: de 10% para 15% = +5,0%)
+VAR _Variacao = _Atual - _Anterior 
+VAR _Seta = IF(_Variacao > 0, "▲ ", IF(_Variacao < 0, "▼ ", ""))
+
+RETURN
+IF(
+    ISBLANK(_Variacao),
+    BLANK(),
+    _Seta & FORMAT(_Variacao, "+0.0%;-0.0%;0.0%")
+)
+
+// % Variação Total Estados MoM
+VAR _Atual = [Total Estados]
+VAR _Anterior = [% Total Estados Mês Anterior]
+VAR _Variacao = DIVIDE(_Atual - _Anterior, _Anterior)
+VAR _Seta = IF(_Variacao > 0, "▲ ", IF(_Variacao < 0, "▼ ", ""))
+
+RETURN
+IF(
+    ISBLANK(_Variacao),
+    BLANK(),
+    _Seta & FORMAT(_Variacao, "+0.0%;-0.0%;0.0%")
+)
+
+// % Variação Total Empresas MoM
+VAR _Atual = [Total Empresas]
+VAR _Anterior = [Total Empresas Mês Anterior]
+VAR _Variacao = DIVIDE(_Atual - _Anterior, _Anterior)
+VAR _Seta = IF(_Variacao > 0, "▲ ", IF(_Variacao < 0, "▼ ", ""))
+
+RETURN
+IF(
+    ISBLANK(_Variacao),
+    BLANK(),
+    _Seta & FORMAT(_Variacao, "+0.0%;-0.0%;0.0%")
+)
+
+// % Variação Skills MoM
+VAR _Atual = [Skills]
+VAR _Anterior = [Skills Mês Anterior]
+VAR _Variacao = DIVIDE(_Atual - _Anterior, _Anterior)
+VAR _Seta = IF(_Variacao > 0, "▲ ", IF(_Variacao < 0, "▼ ", ""))
+
+RETURN
+IF(
+    ISBLANK(_Variacao),
+    BLANK(),
+    _Seta & FORMAT(_Variacao, "+0.0%;-0.0%;0.0%")
+)
+
+// % Variação Skills/Cargo MoM
+VAR _Atual = [Média Skills por Cargo]
+VAR _Anterior = [Média Skills por Vaga Mês Anterior]
+VAR _Variacao = DIVIDE(_Atual - _Anterior, _Anterior)
+VAR _Seta = IF(_Variacao > 0, "▲ ", IF(_Variacao < 0, "▼ ", ""))
+
+RETURN
+IF(
+    ISBLANK(_Variacao),
+    BLANK(),
+    _Seta & FORMAT(_Variacao, "+0.0%;-0.0%;0.0%")
+)
+
+// Skill Mais Pedida
+VAR Tabela =
+    ADDCOLUMNS(
+        VALUES(dSkills[Skill]),
+        "Qtd", CALCULATE([Total Skills])
+    )
+
+RETURN
+MAXX(
+    TOPN(
+        1,
+        Tabela,
+        [Qtd],
+        DESC,
+        dSkills[Skill],
+        ASC
+    ),
+    dSkills[Skill]
+)
+
+// Categoria Mais Requisitada
+VAR Tabela =
+    ADDCOLUMNS(
+        VALUES(dSkills[Categoria Skill]),
+        "Qtd", CALCULATE(COUNTROWS(fVagas))
+    )
+
+RETURN
+MAXX(
+    TOPN(
+        1,
+        Tabela,
+        [Qtd],
+        DESC,
+        dSkills[Categoria Skill],
+        ASC
+    ),
+    dSkills[Categoria Skill]
+)
+
+// Skill Menos Exigida
+VAR Tabela =
+    ADDCOLUMNS(
+        VALUES(dSkills[Skill]),
+        "Qtd", CALCULATE([Total Skills])
+    )
+RETURN
+MAXX(
+    TOPN(
+        1,
+        Tabela,
+        [Qtd],
+        ASC,
+        dSkills[Skill],
+        ASC
+    ),
+    dSkills[Skill]
+)
+
+// Cargo Mais Procurado
+VAR Tabela =
+    ADDCOLUMNS(
+        VALUES(fVagas[Cargo]),
+        "Qtd", CALCULATE(COUNTROWS(fVagas))
+    )
+
+RETURN
+MAXX(
+    TOPN(
+        1,
+        Tabela,
+        [Qtd],
+        DESC,
+        fVagas[Cargo],
+        ASC
+    ),
+    fVagas[Cargo]
+)
+
+// Cargo Menos Procurado
+VAR Tabela =
+    FILTER(
+        ADDCOLUMNS(
+            VALUES(fVagas[Cargo]),
+            "Qtd", CALCULATE(COUNTROWS(fVagas))
+        ),
+        NOT ISBLANK(fVagas[Cargo])
+    )
+
+RETURN
+MAXX(
+    TOPN(
+        1,
+        Tabela,
+        [Qtd],
+        ASC
+    ),
+    fVagas[Cargo]
+)
+
+// Cargo Mais Exigente
+VAR TabelaTop1 = 
+    TOPN(
+        1,                                  -- Retorna apenas o Top 1
+        VALUES(fVagas[Cargo]), -- Avalia a lista única de cargos
+        [Média Skills por Cargo],             -- Usa a sua medida como critério
+        DESC                                   -- Do maior para o menor
+    )
+RETURN 
+    MAXX(TabelaTop1, fVagas[Cargo])
