@@ -19,7 +19,7 @@ Este repositório é dedicado à construção de soluções de **Business Intell
 
 ### Data Market Intelligence
 
-![Dashboard](data-Market-Intelligence/img/panorama_geral.png)
+![Dashboard](data-market-intelligence/img/panorama_geral.png)
 
 [![Dashboard Interativo](https://img.shields.io/badge/_Dashboard_Interativo-Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black&labelColor=white)](https://app.powerbi.com/view?r=eyJrIjoiMTVhY2JhNmEtZDkwZC00Yjc2LTk4NjUtZTNjN2Y2YjJmYjcxIiwidCI6IjhhYjc2NWE4LTVkZTAtNDE5NS1iN2ZhLTI4NjlhYzAxYmNjMiJ9)
 
@@ -32,6 +32,7 @@ Este repositório é dedicado à construção de soluções de **Business Intell
 ![Dashboard olist](olist-ecommerce/img/aba_principal.png)
 
 [![Dashboard Interativo](https://img.shields.io/badge/_Dashboard_Interativo-Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black&labelColor=white)](https://app.powerbi.com/view?r=eyJrIjoiZjcwM2Q4NDMtZDNhNS00YjZjLWEwNTgtZjJmOTNjNDNmODQyIiwidCI6IjhhYjc2NWE4LTVkZTAtNDE5NS1iN2ZhLTI4NjlhYzAxYmNjMiJ9)
-* **[Documentação e Código](https://github.com/adrikll/Business-Intelligence/tree/main/olist-ecommerce)**
+
+**[Documentação e Código](https://github.com/adrikll/Business-Intelligence/tree/main/olist-ecommerce)**
 
 ---
